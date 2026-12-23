@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 const { chromium } = createRequire(process.env.PLAYWRIGHT_FROM || import.meta.url)('playwright');
 mkdirSync('test/out', { recursive: true });
-const html = readFileSync('docs/index.html');
+const html = readFileSync('docs/play.html');
 const server = createServer((q, r) => { r.setHeader('content-type', 'text/html; charset=utf-8'); r.end(html); }).listen(0);
 const url = `http://localhost:${server.address().port}/`;
 const browser = await chromium.launch();

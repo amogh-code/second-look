@@ -6,7 +6,7 @@ import { SPOT, SORT, BINS, DEFUSE } from '../src/lessons.js';
 const { chromium } = createRequire(process.env.PLAYWRIGHT_FROM || import.meta.url)('playwright');
 mkdirSync('test/out', { recursive: true });
 const browser = await chromium.launch();
-const url = new URL('../docs/index.html', import.meta.url).href;
+const url = new URL('../docs/play.html', import.meta.url).href;
 const errors = [];
 async function play(tag, opts) {
   const ctx = await browser.newContext({ timezoneId: 'Asia/Kolkata', ...opts }), page = await ctx.newPage(); page.setDefaultTimeout(4000);

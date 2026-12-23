@@ -13,6 +13,6 @@ const put = (s, k, v) => s.split(k).join(v);
 let html = readFileSync('src/index.html', 'utf8');
 for (const [k, v] of [['%SCRIPT_HASH%', hash(js)], ['%STYLE_HASH%', hash(css)], ['%STYLE%', css], ['%SCRIPT%', js]]) html = put(html, k, v);
 mkdirSync('docs', { recursive: true });
-writeFileSync('docs/index.html', html);
+writeFileSync('docs/play.html', html);
 writeFileSync('docs/.nojekyll', '');
-console.log(`docs/index.html ${(html.length / 1024).toFixed(0)} KB`);
+console.log(`docs/play.html ${(html.length / 1024).toFixed(0)} KB`);

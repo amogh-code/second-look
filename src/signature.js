@@ -28,6 +28,8 @@
   const R = 13, EDGE = 18, GRAVITY = 2400, BOUNCE = 0.74, FASTEST = 2600;
   const opts = (document.currentScript && document.currentScript.dataset) || {};
   const right = opts.corner === 'right';
+  // A project's tool lives at play.html, next to its start page. There, the credit also links back to that page.
+  const playing = /\/play(\.html)?$/.test(location.pathname);
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
@@ -109,7 +111,7 @@
     .dot:focus-visible{border-radius:50%}
     @media print{:host{display:none!important}}
   `)];
-  root.innerHTML = `<div class="box"><i class="spot"></i>${opts.credit === 'off' ? '' : `<div class="credit">Built by Amogh Sai Krishnan<br><a href="${HOME}" target="_top">All my cool projects</a></div>`}<button class="dot" type="button" aria-label="Throw the orange dot"></button></div>`;
+  root.innerHTML = `<div class="box"><i class="spot"></i>${opts.credit === 'off' ? '' : `<div class="credit">Built by Amogh Sai Krishnan<br><a href="${HOME}" target="_top">All my cool projects</a>${playing ? ' &nbsp;<a href="./" target="_top">Guide</a>' : ''}</div>`}<button class="dot" type="button" aria-label="Throw the orange dot"></button></div>`;
   const box = root.querySelector('.box'), dot = root.querySelector('.dot'), spot = root.querySelector('.spot'), credit = root.querySelector('.credit');
 
   // Reads what is behind the credit, so the text can always be read.
@@ -217,7 +219,7 @@
   let tucked = false;
   function tuck() {
     const s = document.scrollingElement || document.documentElement, room = s.scrollHeight - innerHeight;
-    const was = box.classList.contains('tucked'), now = tucked || (room > 160 && s.scrollTop > 60 && s.scrollTop < room - 60);
+    const was = box.classList.contains('tucked'), now = tucked || (room > 160 && (s.scrollTop > 60 || (playing && innerWidth < 600)) && s.scrollTop < room - 60);
     box.classList.toggle('tucked', now); if (was && !now) look();
   }
 

@@ -55,9 +55,13 @@ Records stay in the browser's local storage. The page's security policy blocks n
 
 ```
 npm install
-npm run build        # writes docs/index.html, a single file
+npm run build        # writes docs/play.html, a single file
 npm test             # rules, lessons and safety phrases
 npm run test:browser # every experiment and a full record, needs Playwright and Chromium
 ```
 
 MIT licence.
+
+## The start page
+
+`index.html` is the start page: what this is, how to use it, then Start. The project itself is `play.html` beside it. The start page is written by [`start/make.mjs`](https://github.com/amogh-code/amogh-code.github.io/tree/main/start) in the home page repo, so change it there. Links with a `?` or `#` skip straight to `play.html`.
