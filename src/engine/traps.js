@@ -25,7 +25,7 @@ const NEG = /\b(fail\w*|lose|losing|lost|bad|badly|worse|worst|wrong|hate\w*|rej
 
 const THEY = "(they|he|she|everyone|everybody|people|nobody|no one|someone|my \\w+(?: \\w+)?|the (?:team|class|boss|manager|teacher|others|interviewer|group|kids|students|audience|whole \\w+)|other people|strangers|everyone (?:at|in|on|else)(?: \\w+){0,3}|people (?:at|in|on)(?: \\w+){1,3}|[a-z]+)";
 const ADV = "(?:(?:must|probably|all|just|secretly|already|really|definitely|clearly|obviously|only|actually|still|now|always|will|'ll|'s|is|are|was|were|has|have|both|privately) )*";
-const NOT_ME = /^(i|and|but|because|that|if|so|when|then|we)$/;
+const NOT_ME = /^(i|and|but|because|that|if|so|when|then|we|t|s|ll|re|d|ve|to|not|never|always)$/;
 
 // w: how much this wording counts towards the trap (0 to 1)
 // s: which capture or phrase to underline, defaults to the whole match
@@ -49,8 +49,8 @@ const RULES = [
   { t: 'catastrophe', w: .6, re: /\b(will|'ll|going to|gonna)\b[^.]{3,70}\b(and then|then|and)\b[^.]{0,30}\b(will|'ll|going to|gonna|lose|end up|fired|homeless|alone)\b/g, why: () => 'It chains one bad step to the next, as if each were certain', whole: true },
   { t: 'catastrophe', w: .35, re: /\b(the worst|terrible|horrible|awful)\b/g, why: (m) => `“${m}” may be bigger than the event` },
 
-  { t: 'mindread', w: .68, re: new RegExp(`\\b${THEY} ${ADV}(think|thinks|thought|believe|believes|hate|hates|hated|judge|judges|judging|dislike|dislikes|despise|despises|pity|pities|resent|resents|regret|regrets|sees me|see me|look down|looks down|wants me (?:gone|out)|want me (?:gone|out)|find me|finds me|laughing at|talking about me|noticed|notice|knows i|know i)\\b`, 'g'), why: (m) => `“${m}” is about what is in someone else’s head`, who: 1 },
-  { t: 'mindread', w: .6, re: new RegExp(`\\b${THEY} (?:'s |is |are |was |were |must be |'re |will be |seems? |probably )+(?:so |really |just |all |secretly )?(annoyed|angry|mad|disappointed|bored|sick of|tired of|fed up|disgusted|upset|ashamed|judging|laughing|avoiding|ignoring|embarrassed|jealous|unimpressed)\\b`, 'g'), why: (m) => `“${m}” is a guess about how someone feels`, who: 1 },
+  { t: 'mindread', w: .68, re: new RegExp(`\\b${THEY} ${ADV}(think|thinks|thought|believe|believes|hate|hates|hated|judge|judges|judging|dislike|dislikes|despise|despises|pity|pities|resent|resents|regret|regrets|sees me as|see me as|look down|looks down|wants me (?:gone|out)|want me (?:gone|out)|find me|finds me|laughing at|talking about me|noticed|notice|knows i|know i)\\b`, 'g'), why: (m) => `“${m}” is about what is in someone else’s head`, who: 1 },
+  { t: 'mindread', w: .6, re: new RegExp(`\\b${THEY}(?: |(?='))(?:'s |is |are |was |were |must be |'re |will be |seems? |probably )+(?:so |really |just |all |secretly )?(annoyed|angry|mad|disappointed|bored|sick of|tired of|fed up|disgusted|upset|ashamed|judging|laughing|avoiding|ignoring|embarrassed|jealous|unimpressed)\\b`, 'g'), why: (m) => `“${m}” is a guess about how someone feels`, who: 1 },
   { t: 'mindread', w: .6, re: new RegExp(`\\b${THEY} (?:really |just |obviously |clearly |probably )?(?:doesn't|don't|didn't|does not|do not|never) (?:really |even |actually )?(like|love|care|want|respect|trust|value|appreciate|need|miss|believe)\\b`, 'g'), why: (m) => `“${m}” is about what someone else feels`, who: 1 },
   { t: 'mindread', w: .5, re: new RegExp(`\\b(nobody|no one) (?:really |ever |actually |truly |even |would ever )?(likes?|loves?|cares?|wants?|respects?|values?|needs?|understands?)\\b`, 'g'), why: (m) => `“${m}” speaks for everyone at once` },
 
@@ -68,7 +68,7 @@ const RULES = [
 
   { t: 'label', w: .72, re: new RegExp(`\\b(i am|i'm|he is|he's|she is|she's|they are|they're|you are|being|such|i was|i'll always be)( just| only| really| always| basically| clearly)*( such)? (a|an|the)( \\w+){0,2} ${BAD_LABEL}\\b`, 'g'), why: (m) => `“${m}” is a name for a whole person` },
   { t: 'label', w: .66, re: new RegExp(`\\b(i am|i'm|he is|he's|she is|she's|they are|they're|makes me|i was)( just| so| too| really| always| basically| clearly| completely| totally| such| a bit| fundamentally)* ${BAD_TRAIT}\\b`, 'g'), why: (m) => `“${m}” describes all of you, not what happened` },
-  { t: 'label', w: .4, re: new RegExp(`\\b${BAD_LABEL}\\b`, 'g'), why: (m) => `“${m}” is a label` },
+  { t: 'label', w: .4, re: new RegExp(`\\b(?!mess|waste|joke|wreck|fool\\b|disaster)${BAD_LABEL}\\b|\\b(a|an|the|such|total|complete|real)( \\w+)? (mess|waste|joke|wreck|fool|disaster)\\b(?! of (it|things|paper|clothes|toys|the ))`, 'g'), why: (m) => `“${m}” is a label` },
 
   { t: 'personal', w: .7, re: /\b(my fault|because of me|i'm to blame|i am to blame|i blame myself|down to me|i'm the reason|i am the reason|i caused|i'm responsible for|i drove (him|her|them) away|i made (him|her|them) \w+|i ruined)\b/g, why: (m) => `“${m}” gives you the whole share of the cause` },
   { t: 'personal', w: .52, re: /\b(i let (\w+ ){1,3}down|if only i|if i had(n't)?|i should have (known|seen|stopped|prevented|noticed|done more|been there)|i could have (stopped|prevented|saved))\b/g, why: (m) => `“${m}” assumes it was yours to control` },

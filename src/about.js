@@ -1,5 +1,8 @@
 import { h } from './ui.js';
 export const SOURCES = [
+  ['The cognitive model', 'Baylor University open textbook', 'https://openbooks.library.baylor.edu/understandingpsychdisorders/chapter/the-cognitive-model/', 'The idea behind the first experiment: the same event, read differently, leads to different feelings and actions.'],
+  ['Unhelpful thinking styles', 'Psychology Tools', 'https://www.psychologytools.com/articles/unhelpful-thinking-styles-cognitive-distortions-in-cbt%20/', 'The thinking traps in the second experiment.'],
+  ['Self-help CBT techniques: facing your fears', 'NHS Every Mind Matters', 'https://www.nhs.uk/every-mind-matters/mental-wellbeing-tips/self-help-cbt-techniques/facing-your-fears', 'Why avoiding brings relief now and keeps the worry later. The numbers in the sixth experiment are made up to show the idea.'],
   ['Self-help CBT techniques: thought record', 'NHS Every Mind Matters', 'https://www.nhs.uk/every-mind-matters/mental-wellbeing-tips/self-help-cbt-techniques/thought-record', 'The seven-part structure this worksheet follows.'],
   ['Thought records in CBT: 10 things therapists need to know', 'Psychology Tools', 'https://www.psychologytools.com/articles/thought-records-in-cbt-10-things-therapists-need-to-know', 'Testing one “hot” thought at a time, rating belief, aiming for balanced and not positive, and what to do when little changes.'],
   ['Safety Planning Intervention', 'Stanley and Brown, 2012', 'https://www.rcpsych.ac.uk/docs/default-source/improving-care/nccmh/suicide-prevention/monthly-clinic/safety-planning-intervention_stanley_brown-2012.pdf', 'The order of the safety plan on the help screen.'],
@@ -11,7 +14,8 @@ export function about(link) {
   const S = (t, ...k) => h('section', { class: 'block' }, h('h2', {}, t), ...k);
   const P = (x) => h('p', {}, x);
   return h('div', { class: 'about' }, h('h1', { tabindex: -1 }, 'How it works'),
-    h('p', { class: 'lede' }, 'Second Look is a CBT thought record with a rule engine behind it. It asks, sorts and rephrases. You decide what is true.'),
+    h('p', { class: 'lede' }, 'Six experiments show how a painful thought works. A CBT thought record then takes you through one of your own. The same rule engine runs both. It asks, sorts and rephrases. You decide what is true.'),
+    S('How the experiments work', P('You act first, and the explanation comes after. The words you see marked, the weights and the fair thoughts are worked out on the spot by the same rules that read your own thought, so what you learn in one place holds in the other.'), P('“Ten days with a worry” is a simple model with made-up numbers. It shows why avoiding keeps a belief in place. It doesn’t predict how fast yours would change.')),
     S('What the rules do', h('ol', { class: 'now' },
       h('li', {}, h('b', {}, 'Check on you.'), ' Everything you type is compared with a list of phrases about suicide, self-harm, abuse and danger. A match pauses the worksheet and asks you directly. Very strong or hopeless feelings do the same, whatever you wrote.'),
       h('li', {}, h('b', {}, 'Find a thought that can be tested.'), ' Grammar rules turn “What if I fail?” into “I will fail”, separate feelings from thoughts, and split several thoughts into one at a time.'),

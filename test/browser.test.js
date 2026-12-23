@@ -11,7 +11,7 @@ const server = createServer((q, r) => { r.setHeader('content-type', 'text/html; 
 const url = `http://localhost:${server.address().port}/`;
 const browser = await chromium.launch();
 const ctx = await browser.newContext({ viewport: { width: 1280, height: 860 }, timezoneId: 'Asia/Kolkata' });
-const page = await ctx.newPage();
+const page = await ctx.newPage(); page.setDefaultTimeout(4000);
 const errors = [], requests = [];
 page.on('pageerror', (e) => errors.push(e.message));
 page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
@@ -27,7 +27,7 @@ const slide = async (label, v) => { const s = page.getByLabel(label, { exact: fa
 
 try {
   await page.goto(url);
-  await step('home', async () => { await page.waitForTimeout(500); await shot('01-home'); assert.match(await h1(), /second look/i); assert.ok(await page.getByText('Built by Amogh Sai Krishnan').isVisible()); assert.equal(await page.getByRole('link', { name: 'All my cool projects' }).getAttribute('href'), 'https://amogh-code.github.io/'); });
+  await step('home', async () => { await page.waitForTimeout(500); await shot('01-home'); assert.match(await h1(), /painful thought works/); assert.ok(await page.getByText('Built by Amogh Sai Krishnan').isVisible()); assert.equal(await page.getByRole('link', { name: 'All my cool projects' }).getAttribute('href'), 'https://amogh-code.github.io/'); });
   await step('situation, with a judgement pointed out', async () => {
     await b('Start a record').click();
     await next(); assert.ok(await page.getByText('Write a sentence about what happened').isVisible());

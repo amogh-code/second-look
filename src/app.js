@@ -11,6 +11,7 @@ import { compose, review, beliefAdvice, outcome } from './engine/balance.js';
 import { suggest, defaultPrediction } from './engine/experiment.js';
 import { insights, looping, seenBefore, due } from './engine/insights.js';
 import { about } from './about.js';
+import { lessonView, LESSONS, isDone, nextLesson } from './learn.js';
 
 const root = document.getElementById('app');
 const view = { name: 'home', arg: null, back: 'home' };
@@ -27,11 +28,11 @@ function noteFailure() { const n = document.getElementById('save-note'); if (n) 
 
 // ---------- frame ----------
 export function go(name, arg = null, { focus = true } = {}) {
-  if (view.name !== 'help' && view.name !== 'gate') view.back = view.name;
+  if (view.name !== 'help' && view.name !== 'gate') { view.back = view.name; view.backArg = view.arg; }
   view.name = name; view.arg = arg;
   render();
   if (focus) { scrollTo(0, 0); root.querySelector('h1')?.focus({ preventScroll: true }); }
-  if (history.state?.n !== name) history.pushState({ n: name, a: typeof arg === 'string' ? arg : null }, '');
+  if (history.state?.n !== name || (name === 'learn' && history.state?.a !== arg)) history.pushState({ n: name, a: typeof arg === 'string' ? arg : null }, '');
 }
 addEventListener('popstate', (e) => {
   const s = e.state; if (!s) return;
@@ -45,7 +46,7 @@ const openHelp = (o = {}) => go('help', o);
 function render() {
   const locked = store.isLocked();
   const v = locked && !['help', 'about'].includes(view.name) ? 'lock' : view.name;
-  const body = ({ home, step: stepView, gate: gateView, help: helpView, intrusive: () => help.intrusive((w) => (w === 'help' ? openHelp({ kind: 'others' }) : go('home'))), record: recordView, records: recordsView, settings: settingsView, about: () => about(link), lock: lockView })[v]();
+  const body = ({ home, learn: () => lessonView(view.arg, { go, own, openHelp: (o) => openHelp(o) }), step: stepView, gate: gateView, help: helpView, intrusive: () => help.intrusive((w) => (w === 'help' ? openHelp({ kind: 'others' }) : go('home'))), record: recordView, records: recordsView, settings: settingsView, about: () => about(link), lock: lockView })[v]();
   document.body.dataset.view = v;
   fill(root,
     h('a', { class: 'skip', href: '#main' }, 'Skip to content'),
@@ -53,7 +54,7 @@ function render() {
       h('nav', { 'aria-label': 'Main' }, !locked && D().records.length ? btn('Records', () => go('records'), 'text') : null, btn('How it works', () => go('about'), 'text'), !locked && btn('Privacy', () => go('settings'), 'text')),
       v !== 'help' && btn('Get help now', () => openHelp(), 'sos')),
     h('main', { id: 'main', class: 'v-' + v }, body),
-    h('footer', {}, h('p', { class: 'always' }, help.quick(), ' The safety check here only matches words and can miss things, so don’t wait for it to notice.'), h('p', {}, 'A self-help worksheet. It is not therapy, a diagnosis or a crisis service.'), h('p', { id: 'save-note', role: 'status' }),
+    h('footer', {}, h('p', { class: 'always' }, help.quick(), ' The safety check here only matches words and can miss things, so don’t wait for it to notice.'), h('p', {}, 'A place to learn, and a self-help worksheet. It is not therapy, a diagnosis or a crisis service.'), h('p', { id: 'save-note', role: 'status' }),
       h('p', { class: 'credit' }, 'Built by Amogh Sai Krishnan. ', h('a', { href: 'https://amogh-code.github.io/' }, 'All my cool projects'))));
   noteFailure();
 }
@@ -94,7 +95,7 @@ function helpView() {
     ...o, rerender: () => render(),
     after: h('div', { class: 'block' },
       o.stopped ? [h('p', {}, 'Your record is paused, not lost. Arguing with a thought isn’t the right tool at a moment like this. It can wait.'), btn('Back to start', () => go('home'), 'btn quiet')]
-        : btn(back === 'step' && draft() ? 'Back to my record' : 'Back', () => go(back === 'record' || back === 'help' ? 'home' : back), 'btn quiet')),
+        : btn(back === 'step' && draft() ? 'Back to my record' : 'Back', () => (back === 'record' || back === 'help' ? go('home') : go(back, view.backArg)), 'btn quiet')),
   });
 }
 // Quiet, live check under a text box while someone types.
@@ -112,27 +113,33 @@ function liveNote(get) {
 }
 
 // ---------- home ----------
+const startOwn = () => { D().draft = fresh(); store.save(); go('step', 'situation'); };
+const own = () => { const d = draft(); if (d && (d.situation || d.thought || d.emotions.length)) go('step', d.step || 'situation'); else startOwn(); };
 function home() {
   const recs = D().records.filter((r) => r.done).sort((a, b) => b.done - a.done);
   const waiting = due(D().records);
-  const d = draft();
+  const d = draft(), open = d && (d.situation || d.thought || d.emotions.length);
+  const next = nextLesson(), begun = D().learn.done.length;
   const sample = 'Everyone thinks I’m useless';
-  const p = heavy(sample, recs.length ? 45 : 85, { size: 'hero' });
-  const start = () => { D().draft = fresh(); store.save(); go('step', 'situation'); };
+  const p = heavy(sample, 85, { size: 'hero' });
   return h('div', { class: 'home' },
-    h('h1', { tabindex: -1, class: 'promise' }, 'Take a second look at a thought that hurts.'),
-    h('div', { class: 'stage' }, p, slider({ label: 'How true does it feel?', value: recs.length ? 45 : 85, low: 'Not at all', high: 'Completely', oninput: p.setWeight }),
-      h('p', { class: 'hint' }, 'The more you believe a thought, the heavier it is written. Eight short steps help you check whether it has earned that weight.')),
+    h('h1', { tabindex: -1, class: 'promise' }, 'Learn how a painful thought works. Then take one of your own apart.'),
+    h('div', { class: 'stage' }, p, slider({ label: 'How true does it feel?', value: 85, low: 'Not at all', high: 'Completely', oninput: p.setWeight }),
+      h('p', { class: 'hint' }, 'Here, the more a thought is believed, the heavier it is written.')),
+    h('div', { class: 'row' }, next ? btn(begun ? `Continue: ${next.name.toLowerCase()}` : 'Start the first experiment', () => go('learn', next.id), 'btn main') : btn('Test a thought of your own', own, 'btn main'),
+      next && btn(open ? 'Continue your own thought' : 'Skip to your own thought', own, 'btn quiet')),
     waiting.length ? h('section', { class: 'block' }, h('h2', {}, waiting.length === 1 ? 'A prediction is ready to check' : `${waiting.length} predictions are ready to check`), waiting.slice(0, 3).map((r) => h('p', { class: 'due' }, h('q', {}, r.plan.prediction), ' ', btn('Check it', () => go('record', r.id), 'text')))) : null,
-    d && (d.situation || d.thought || d.emotions.length)
-      ? h('div', { class: 'row' }, btn('Continue your record', () => go('step', d.step || 'situation'), 'btn main'), btn('Start a new one', () => { if (d.discard) start(); else { d.discard = true; render(); } }, 'btn quiet'), d.discard && h('p', { class: 'hint', role: 'status' }, 'This replaces the unfinished record. Press “Start a new one” again to go ahead.'))
-      : h('div', { class: 'row' }, btn(recs.length ? 'Start a new record' : 'Start a record', start, 'btn main')),
+    h('section', { class: 'block wide' }, h('h2', {}, 'Six experiments'), h('p', {}, 'You do something first and get the explanation after. No reading to get through, nothing to memorise, and no score.'),
+      h('ol', { class: 'contents' }, LESSONS.map((l) => h('li', { class: isDone(l.id) ? 'done' : '' }, h('button', { type: 'button', onclick: () => go('learn', l.id) }, h('span', { class: 'c-name' }, l.name), h('span', { class: 'why' }, l.title + (isDone(l.id) ? ' Done.' : ''))))))),
+    h('section', { class: 'block wide' }, h('h2', {}, 'Then one of your own'),
+      h('p', {}, 'Eight steps take a real thought through the same rules: what happened, what you felt, how it is worded, the evidence on both sides, and a fairer version in your own words. Use it when a thought gets stuck. It isn’t a diary, and you don’t need to come back every day.'),
+      open ? h('div', { class: 'row' }, btn('Continue your record', own, 'btn'), btn('Start a new one', () => { if (d.discard) startOwn(); else { d.discard = true; render(); } }, 'btn quiet'), d.discard && h('p', { class: 'hint', role: 'status' }, 'This replaces the unfinished record. Press “Start a new one” again to go ahead.'))
+        : h('div', { class: 'row' }, btn(recs.length ? 'Start a new record' : 'Start a record', startOwn, 'btn quiet')),
+      recs.length ? [h('h3', {}, 'Your records'), recordList(recs.slice(0, 3)), recs.length > 3 && btn('See all records', () => go('records'), 'text')] : null),
     h('ul', { class: 'terms' },
-      h('li', {}, 'Takes about ten minutes. Pick one moment that upset you.'),
       h('li', {}, D().settings.keep ? 'What you write is saved only in this browser. Nothing is sent anywhere.' : 'Nothing is being saved. Closing the tab erases what you write.'),
       h('li', {}, 'It follows fixed rules you can read. No AI reads your words.'),
-      h('li', {}, 'It is for everyday painful thoughts, not for a crisis. It checks your words for signs of danger, but it can miss them. If you’re struggling, ', btn('get help now', () => openHelp(), 'text'), '.')),
-    recs.length ? h('section', { class: 'block' }, h('h2', {}, 'Recent records'), recordList(recs.slice(0, 3)), recs.length > 3 && btn('See all records', () => go('records'), 'text')) : null);
+      h('li', {}, 'It is for everyday painful thoughts, not for a crisis. It checks your words for signs of danger, but it can miss them. If you’re struggling, ', btn('get help now', () => openHelp(), 'text'), '.')));
 }
 const fresh = (o = {}) => ({ id: store.newId(), started: Date.now(), step: 'situation', situation: '', thought: '', chain: [], others: [], emotions: [], beliefBefore: 50, traps: [], trapsSeen: false, evidence: [], asked: [], friend: '', balanced: '', cleared: [], ...o });
 

@@ -168,6 +168,13 @@ const FAMILY_FITS = {
   guilt: { test: (c) => c.has('personal') || c.has('should') || /\b(my fault|i (hurt|let|ruined|caused|forgot|made)|bad person|selfish)\b/.test(c.t), ask: 'What did it seem you had done wrong?', says: 'usually comes with a thought that you did something wrong' },
   shame: { test: (c) => c.has('label') || c.has('mindread') || /worth|lovability|competence/.test(c.theme) || /\b(everyone|people|saw|looking|laugh\w*)\b/.test(c.t), ask: 'What did it seem people could see about you?', says: 'usually comes with a thought about how you look to others' },
 };
+// For one thought: returns a check for whether a family of feeling fits it.
+export function familyFits(text) {
+  const ids = detectTraps(text).map((d) => d.id);
+  const c = { t: fold(text), theme: theme(text)?.id || '', has: (id) => ids.includes(id) };
+  return (family) => !!FAMILY_FITS[family]?.test(c);
+}
+export const feelingSays = (name) => FAMILY_FITS[EMOTIONS[name]]?.says || '';
 export function emotionGaps(emotions, thoughts) {
   if (!thoughts.length) return [];
   const all = thoughts.map((x) => ({ t: fold(x), theme: theme(x)?.id || '', ids: detectTraps(x).map((d) => d.id) }));

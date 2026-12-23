@@ -2,7 +2,7 @@
 // the page's security policy blocks them outright.
 const KEY = 'second-look';
 const LOCK = 'second-look-locked';
-const empty = () => ({ v: 1, records: [], draft: null, plan: {}, settings: { country: null, keep: true } });
+const empty = () => ({ v: 1, records: [], draft: null, plan: {}, learn: { done: [], traps: [] }, settings: { country: null, keep: true } });
 
 let db = empty();
 let key = null, salt = null;
@@ -36,6 +36,7 @@ function clean(x) {
   e.records = arr(x.records).map(rec).filter((r) => r && r.thought);
   e.draft = x.draft ? rec(x.draft) : null;
   if (x.plan && typeof x.plan === 'object') for (const k of Object.keys(x.plan)) if (/^[a-z]{2,12}$/.test(k)) e.plan[k] = str(x.plan[k]);
+  for (const k of ['done', 'traps']) e.learn[k] = [...new Set(arr(x.learn?.[k]).map((s) => str(s, 20)))];
   e.settings.country = /^[A-Z]{2}$/.test(x.settings?.country) ? x.settings.country : null;
   e.settings.keep = x.settings?.keep !== false;
   return e;
