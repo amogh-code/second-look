@@ -16,7 +16,9 @@ const errors = [], requests = [];
 page.on('pageerror', (e) => errors.push(e.message));
 page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
 page.on('request', (r) => { if (!r.url().startsWith('data:') && r.url() !== url) requests.push(r.url()); });
-const shot = (n) => page.screenshot({ path: `test/out/${n}.png`, fullPage: true });
+const seen = new Set();
+const supported = async () => { const v = await page.evaluate(() => document.body.dataset.view); seen.add(v); assert.ok(await page.locator('footer a[href="tel:14416"]').isVisible() && await page.locator('footer').getByText('can miss things').isVisible(), 'no support line on ' + v); assert.ok(v === 'help' || await page.getByRole('button', { name: 'Get help now', exact: true }).isVisible(), 'no help button on ' + v); };
+const shot = async (n) => { await supported(); return page.screenshot({ path: `test/out/${n}.png`, fullPage: true }); };
 const b = (name) => page.getByRole('button', { name, exact: true });
 const next = async (name = 'Continue') => { await b(name).click(); await page.waitForTimeout(120); };
 const h1 = () => page.locator('h1').first().textContent();
@@ -95,6 +97,7 @@ try {
     await page.getByLabel('Passcode').fill('wrong'); await b('Unlock').click(); await page.getByText('doesn’t open').waitFor();
     await page.getByLabel('Passcode').fill('moonlight'); await b('Unlock').click(); await b('Records').waitFor(); await b('Records').click(); assert.ok(await page.getByText('My boss thinks I’m useless.').isVisible());
   });
+  await step('support is on every kind of screen', async () => { await b('Privacy').click(); await supported(); assert.deepEqual([...seen].sort(), ['gate', 'help', 'home', 'intrusive', 'lock', 'record', 'records', 'settings', 'step']); });
   await step('erase', async () => { await b('Privacy').click(); await b('Erase everything').click(); await b('Press again to erase for good').click(); await b('Start a record').waitFor(); assert.equal(await page.evaluate(() => Object.keys(localStorage).length), 0); });
   await step('how it works', async () => { await b('How it works').click(); await shot('18-about'); });
   await step('no errors, no network', async () => { assert.deepEqual(errors, []); assert.deepEqual(requests, []); });

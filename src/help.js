@@ -25,6 +25,13 @@ export function strip(note, openHelp) {
     h('p', { class: 'strip-links' }, h('a', { href: hrefFor(first), ...(first.type === 'web' ? { target: '_blank', rel: 'noopener noreferrer' } : {}) }, first.type === 'call' ? `Call ${first.name}, ${first.number}` : first.name), btn('More ways to get help', openHelp, 'text')));
 }
 
+// On every screen, whatever the rules did or didn't notice.
+export function quick() {
+  const c = helpFor(country()), i = c.crisis[0];
+  const out = i.type === 'web' ? { target: '_blank', rel: 'noopener noreferrer' } : {};
+  return h('span', {}, 'Need to talk to someone? ', h('a', { href: hrefFor(i), ...out }, i.type === 'call' ? `Call ${i.name}, ${i.number}` : i.name), c.emergency ? [', or ', h('a', { href: 'tel:' + c.emergency }, c.emergency), ' in an emergency.'] : '.');
+}
+
 const TOPS = {
   suicide: { title: 'You don’t have to get through this alone', body: 'Please talk to a person now. You can say it exactly the way you wrote it here. This is exactly what they are there for.' },
   selfharm: { title: 'Let’s get you some support', body: 'If you are injured, get medical help first. If not, the people on these lines will talk with you about what is going on, without judging it.' },

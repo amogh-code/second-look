@@ -53,7 +53,7 @@ function render() {
       h('nav', { 'aria-label': 'Main' }, !locked && D().records.length ? btn('Records', () => go('records'), 'text') : null, btn('How it works', () => go('about'), 'text'), !locked && btn('Privacy', () => go('settings'), 'text')),
       v !== 'help' && btn('Get help now', () => openHelp(), 'sos')),
     h('main', { id: 'main', class: 'v-' + v }, body),
-    h('footer', {}, h('p', {}, 'A self-help worksheet. It is not therapy, a diagnosis or a crisis service.'), h('p', { id: 'save-note', role: 'status' }),
+    h('footer', {}, h('p', { class: 'always' }, help.quick(), ' The safety check here only matches words and can miss things, so don’t wait for it to notice.'), h('p', {}, 'A self-help worksheet. It is not therapy, a diagnosis or a crisis service.'), h('p', { id: 'save-note', role: 'status' }),
       h('p', { class: 'credit' }, 'Built by Amogh Sai Krishnan. ', h('a', { href: 'https://amogh-code.github.io/' }, 'All my cool projects'))));
   noteFailure();
 }
@@ -131,7 +131,7 @@ function home() {
       h('li', {}, 'Takes about ten minutes. Pick one moment that upset you.'),
       h('li', {}, D().settings.keep ? 'What you write is saved only in this browser. Nothing is sent anywhere.' : 'Nothing is being saved. Closing the tab erases what you write.'),
       h('li', {}, 'It follows fixed rules you can read. No AI reads your words.'),
-      h('li', {}, 'It is for everyday painful thoughts. If you’re in crisis, ', btn('get help now', () => openHelp(), 'text'), '.')),
+      h('li', {}, 'It is for everyday painful thoughts, not for a crisis. It checks your words for signs of danger, but it can miss them. If you’re struggling, ', btn('get help now', () => openHelp(), 'text'), '.')),
     recs.length ? h('section', { class: 'block' }, h('h2', {}, 'Recent records'), recordList(recs.slice(0, 3)), recs.length > 3 && btn('See all records', () => go('records'), 'text')) : null);
 }
 const fresh = (o = {}) => ({ id: store.newId(), started: Date.now(), step: 'situation', situation: '', thought: '', chain: [], others: [], emotions: [], beliefBefore: 50, traps: [], trapsSeen: false, evidence: [], asked: [], friend: '', balanced: '', cleared: [], ...o });

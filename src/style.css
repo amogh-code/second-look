@@ -24,7 +24,7 @@ a { color: inherit; text-underline-offset: .18em; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .skip { position: absolute; left: -999px; } .skip:focus { left: 1rem; top: .5rem; background: var(--page); padding: .5rem 1rem; z-index: 5; }
 
-.bar { display: flex; align-items: center; gap: .4rem 1.4rem; padding: 1.1rem 0; }
+.bar { position: sticky; top: 0; z-index: 4; background: var(--mist); display: flex; align-items: center; gap: .4rem 1.4rem; padding: 1.1rem 0; }
 .mark { all: unset; cursor: pointer; font: 700 1.2rem/1 var(--voice); letter-spacing: -.01em; background: linear-gradient(var(--marker), var(--marker)) 0 88% / 100% 38% no-repeat; padding: .3rem .15rem; }
 @media (prefers-color-scheme: dark) { .mark { background-size: 100% 12%; } }
 .mark:focus-visible { outline: 3px solid var(--plum); outline-offset: 3px; }
@@ -33,6 +33,7 @@ a { color: inherit; text-underline-offset: .18em; }
 @media (prefers-color-scheme: dark) { .sos { color: #2a1a3a; } }
 main { flex: 1; padding: clamp(1.2rem, 4vh, 3rem) 0 4rem; width: 100%; max-width: 76rem; margin: 0 auto; }
 footer { border-top: 1px solid var(--line); padding: 1.2rem 0 1.6rem; color: var(--soft); font-size: .95rem; display: grid; gap: .3rem; width: 100%; max-width: 76rem; margin: 0 auto; }
+footer .always { color: var(--ink); max-width: 46rem; } footer .always a { font-weight: 600; }
 #save-note:empty { display: none; } #save-note { color: var(--for); font-weight: 600; }
 
 .btn { font: 600 1.0625rem/1.2 var(--body); color: var(--mist); background: var(--ink); border: 2px solid var(--ink); border-radius: 8px; padding: .8rem 1.2rem; cursor: pointer; text-align: left; }
@@ -68,7 +69,7 @@ mark { background: linear-gradient(100deg, transparent .2em, var(--marker) .22em
 .panel { display: grid; gap: 1.3rem; align-content: start; }
 .panel > div:empty { margin-top: -1.3rem; }
 .lede { font-size: 1.15rem; color: var(--soft); max-width: 40rem; }
-.steps ol { list-style: none; padding: 0; position: sticky; top: 1.5rem; display: grid; }
+.steps ol { list-style: none; padding: 0; position: sticky; top: 6rem; display: grid; }
 .steps-now, .steps-bar { display: none; }
 .steps li { border-left: 3px solid var(--line); padding: .4rem 0 .4rem .9rem; color: var(--soft); }
 .steps li.done { border-color: var(--ink); } .steps li.on { border-color: var(--ink); color: var(--ink); }
