@@ -1,6 +1,8 @@
 # Second Look
 
-Learn how a painful thought works. Then take one of your own apart.
+Lift the thought. Six pictures you play with show how a painful thought works, then you take one of your own apart.
+
+![Someone holding up a heavy sentence](docs/shots/lift.png)
 
 **Open it: https://amogh-code.github.io/second-look/**
 
@@ -17,7 +19,7 @@ It is a place to learn and a self-help worksheet. It is not therapy, a diagnosis
 5. **When the thought is right.** Switch evidence on and off for three people. One of the thoughts is true.
 6. **Ten days with a worry.** Speak up or stay quiet, and see what each does to the belief. The numbers are made up to show the idea, and the page says so.
 
-Their text is in `src/lessons.js` and their screens in `src/learn.js`. `test/lab.test.js` checks every example sentence against the engine, so the lessons can't drift away from the rules.
+Their text is in `src/lessons.js`, their screens in `src/learn.js`, and every drawing in `src/pictures.js`. There are no image files in the page. `src/signature.js` is the shared orange dot. `test/lab.test.js` checks every example sentence against the engine, so the lessons can't drift away from the rules.
 
 ## How the engine works
 

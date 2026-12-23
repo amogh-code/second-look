@@ -27,7 +27,7 @@ const slide = async (label, v) => { const s = page.getByLabel(label, { exact: fa
 
 try {
   await page.goto(url);
-  await step('home', async () => { await page.waitForTimeout(500); await shot('01-home'); assert.match(await h1(), /painful thought works/); assert.ok(await page.getByText('Built by Amogh Sai Krishnan').isVisible()); assert.equal(await page.getByRole('link', { name: 'All my cool projects' }).getAttribute('href'), 'https://amogh-code.github.io/'); });
+  await step('home', async () => { await page.waitForTimeout(500); await shot('01-home'); assert.match(await h1(), /Lift the thought/); assert.ok(await page.getByText('Built by Amogh Sai Krishnan').isVisible()); assert.equal(await page.getByRole('link', { name: 'All my cool projects' }).getAttribute('href'), 'https://amogh-code.github.io/'); });
   await step('situation, with a judgement pointed out', async () => {
     await b('Start a record').click();
     await next(); assert.ok(await page.getByText('Write a sentence about what happened').isVisible());

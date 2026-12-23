@@ -54,6 +54,7 @@ export function heavy(text, belief, { tag = 'p', size = '', parts } = {}) {
   el.setWeight = (b) => { el.style.fontWeight = weightFor(b); };
   return el;
 }
+export const nowYouKnow = () => h('now-you-know', {}, h('p', {}, 'A thought is a guess, not a fact.'), h('p', {}, 'Worried reasons pile up. Things that happened weigh more.'), h('p', {}, 'Stay away from a worry and it stays the same size.'));
 export const link = (label, href, cls = '') => h('a', { href, class: cls, ...(href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {}) }, label);
 export const when = (ms) => new Date(ms).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
 export const isoIn = (days) => { const d = new Date(Date.now() + days * 864e5); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };

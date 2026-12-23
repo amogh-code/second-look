@@ -1,4 +1,5 @@
-import { h, btn, area, slider, heavy, weightFor, link, when, isoIn, download, fill, add, uid } from './ui.js';
+import './signature.js';
+import { h, btn, nowYouKnow, area, slider, heavy, weightFor, link, when, isoIn, download, fill, add, uid } from './ui.js';
 import * as store from './store.js';
 import * as help from './help.js';
 import { tidy, stripEnd, clip, sentence } from './engine/text.js';
@@ -12,6 +13,7 @@ import { suggest, defaultPrediction } from './engine/experiment.js';
 import { insights, looping, seenBefore, due } from './engine/insights.js';
 import { about } from './about.js';
 import { lessonView, LESSONS, isDone, nextLesson } from './learn.js';
+import { carry, facePic, trapPic, balance, kindPic, kindOf, thumb } from './pictures.js';
 
 const root = document.getElementById('app');
 const view = { name: 'home', arg: null, back: 'home' };
@@ -54,9 +56,11 @@ function render() {
       h('nav', { 'aria-label': 'Main' }, !locked && D().records.length ? btn('Records', () => go('records'), 'text') : null, btn('How it works', () => go('about'), 'text'), !locked && btn('Privacy', () => go('settings'), 'text')),
       v !== 'help' && btn('Get help now', () => openHelp(), 'sos')),
     h('main', { id: 'main', class: 'v-' + v }, body),
-    h('footer', {}, h('p', { class: 'always' }, help.quick(), ' The safety check here only matches words and can miss things, so don’t wait for it to notice.'), h('p', {}, 'A place to learn, and a self-help worksheet. It is not therapy, a diagnosis or a crisis service.'), h('p', { id: 'save-note', role: 'status' }),
-      h('p', { class: 'credit' }, 'Built by Amogh Sai Krishnan. ', h('a', { href: 'https://amogh-code.github.io/' }, 'All my cool projects'))));
+    h('footer', {}, h('p', { class: 'always' }, help.quick(), ' The safety check here can miss things, so don’t wait for it.'), h('p', {}, 'Not therapy, a diagnosis or a crisis service.'), h('p', { id: 'save-note', role: 'status' }),
+      v !== 'home' && h('p', { class: 'credit' }, 'Built by Amogh Sai Krishnan. ', h('a', { href: 'https://amogh-code.github.io/' }, 'All my cool projects'))));
   noteFailure();
+  // The credit beside the dot shows on the front page. Elsewhere it is in the footer, clear of the controls.
+  Amogh.tuck(v !== 'home');
 }
 
 // ---------- safety ----------
@@ -121,25 +125,31 @@ function home() {
   const d = draft(), open = d && (d.situation || d.thought || d.emotions.length);
   const next = nextLesson(), begun = D().learn.done.length;
   const sample = 'Everyone thinks I’m useless';
-  const p = heavy(sample, 85, { size: 'hero' });
+  const said = heavy(sample, 85, { size: 'hero' }), hold = carry(said, 85);
+  // Heavy thoughts lag behind the hand; light ones follow it.
+  const scale = slider({ label: 'How true does it feel?', value: 85, oninput: (v) => hold.set(v, 180 + v * 4) }), knob = scale.querySelector('input');
+  let grab = null;
+  said.classList.add('liftable');
+  said.addEventListener('pointerdown', (e) => { if (e.button) return; e.preventDefault(); grab = { y: e.clientY, v: +knob.value }; said.setPointerCapture(e.pointerId); });
+  said.addEventListener('pointermove', (e) => { if (!grab) return; knob.value = Math.max(0, Math.min(100, grab.v + (e.clientY - grab.y) / 1.6)); knob.dispatchEvent(new Event('input')); });
+  for (const n of ['pointerup', 'pointercancel']) said.addEventListener(n, () => { grab = null; });
   return h('div', { class: 'home' },
-    h('h1', { tabindex: -1, class: 'promise' }, 'Learn how a painful thought works. Then take one of your own apart.'),
-    h('div', { class: 'stage' }, p, slider({ label: 'How true does it feel?', value: 85, low: 'Not at all', high: 'Completely', oninput: p.setWeight }),
-      h('p', { class: 'hint' }, 'Here, the more a thought is believed, the heavier it is written.')),
-    h('div', { class: 'row' }, next ? btn(begun ? `Continue: ${next.name.toLowerCase()}` : 'Start the first experiment', () => go('learn', next.id), 'btn main') : btn('Test a thought of your own', own, 'btn main'),
-      next && btn(open ? 'Continue your own thought' : 'Skip to your own thought', own, 'btn quiet')),
+    h('section', { class: 'poster hero-poster' }, h('h1', { tabindex: -1, class: 'promise' }, 'Lift the thought.'), hold, scale,
+      h('div', { class: 'row' }, next ? btn(begun ? `Continue: ${next.name.toLowerCase()}` : 'Start the first experiment', () => go('learn', next.id), 'btn main') : btn('Test a thought of your own', own, 'btn main'),
+      next && btn(open ? 'Continue your own thought' : 'Skip to your own thought', own, 'btn quiet'))),
     waiting.length ? h('section', { class: 'block' }, h('h2', {}, waiting.length === 1 ? 'A prediction is ready to check' : `${waiting.length} predictions are ready to check`), waiting.slice(0, 3).map((r) => h('p', { class: 'due' }, h('q', {}, r.plan.prediction), ' ', btn('Check it', () => go('record', r.id), 'text')))) : null,
-    h('section', { class: 'block wide' }, h('h2', {}, 'Six experiments'), h('p', {}, 'You do something first and get the explanation after. No reading to get through, nothing to memorise, and no score.'),
-      h('ol', { class: 'contents' }, LESSONS.map((l) => h('li', { class: isDone(l.id) ? 'done' : '' }, h('button', { type: 'button', onclick: () => go('learn', l.id) }, h('span', { class: 'c-name' }, l.name), h('span', { class: 'why' }, l.title + (isDone(l.id) ? ' Done.' : ''))))))),
-    h('section', { class: 'block wide' }, h('h2', {}, 'Then one of your own'),
-      h('p', {}, 'Eight steps take a real thought through the same rules: what happened, what you felt, how it is worded, the evidence on both sides, and a fairer version in your own words. Use it when a thought gets stuck. It isn’t a diary, and you don’t need to come back every day.'),
+    h('section', {}, h('h2', { class: 'sr' }, 'Six experiments'),
+      h('ol', { class: 'contents' }, LESSONS.map((l) => h('li', { class: isDone(l.id) ? 'done' : '' }, h('button', { type: 'button', onclick: () => go('learn', l.id) }, thumb(l.id), h('span', { class: 'c-name' }, l.name), isDone(l.id) && h('span', { class: 'sr' }, ', done')))))),
+    h('section', { class: 'own-card' }, thumb('own'), h('div', {}, h('h2', {}, 'Then one of your own'),
+      h('p', {}, 'Eight steps, for when a thought gets stuck. Not a diary.'),
       open ? h('div', { class: 'row' }, btn('Continue your record', own, 'btn'), btn('Start a new one', () => { if (d.discard) startOwn(); else { d.discard = true; render(); } }, 'btn quiet'), d.discard && h('p', { class: 'hint', role: 'status' }, 'This replaces the unfinished record. Press “Start a new one” again to go ahead.'))
         : h('div', { class: 'row' }, btn(recs.length ? 'Start a new record' : 'Start a record', startOwn, 'btn quiet')),
-      recs.length ? [h('h3', {}, 'Your records'), recordList(recs.slice(0, 3)), recs.length > 3 && btn('See all records', () => go('records'), 'text')] : null),
+      recs.length ? [h('h3', {}, 'Your records'), recordList(recs.slice(0, 3)), recs.length > 3 && btn('See all records', () => go('records'), 'text')] : null)),
     h('ul', { class: 'terms' },
-      h('li', {}, D().settings.keep ? 'What you write is saved only in this browser. Nothing is sent anywhere.' : 'Nothing is being saved. Closing the tab erases what you write.'),
-      h('li', {}, 'It follows fixed rules you can read. No AI reads your words.'),
-      h('li', {}, 'It is for everyday painful thoughts, not for a crisis. It checks your words for signs of danger, but it can miss them. If you’re struggling, ', btn('get help now', () => openHelp(), 'text'), '.')));
+      h('li', {}, D().settings.keep ? 'Saved only in this browser.' : 'Nothing is being saved.'),
+      h('li', {}, 'Fixed rules. No AI reads your words.'),
+      h('li', {}, 'For everyday painful thoughts, not a crisis. If you’re struggling, ', btn('get help now', () => openHelp(), 'text'), '.')),
+    nowYouKnow());
 }
 const fresh = (o = {}) => ({ id: store.newId(), started: Date.now(), step: 'situation', situation: '', thought: '', chain: [], others: [], emotions: [], beliefBefore: 50, traps: [], trapsSeen: false, evidence: [], asked: [], friend: '', balanced: '', cleared: [], ...o });
 
@@ -182,7 +192,7 @@ const SCREENS = {
     const check = () => { const c = checkSituation(r.situation); fill(note, c && c.kind === 'judgement' && h('p', { class: 'nudge' }, h('b', {}, `“${c.word}” `), c.note)); };
     setTimeout(check);
     return {
-      title: 'What happened?', lead: 'Pick one moment when your mood dropped. Describe it the way a camera would have seen it.',
+      title: 'What happened?', lead: 'One moment, the way a camera would have seen it.',
       body: [area({ label: 'The moment', hideLabel: true, value: r.situation, placeholder: 'In Monday’s meeting my manager looked at her phone while I was speaking.', oninput: (v) => { r.situation = v; touch(); live.poke(); clearTimeout(t); t = setTimeout(check, 600); } }), note, live.box],
       ready: () => (!tidy(r.situation) ? 'Write a sentence about what happened, even a rough one.' : null),
       next: () => guard(r.situation, to('feelings')),
@@ -191,11 +201,11 @@ const SCREENS = {
 
   feelings(r) {
     const list = h('div', { class: 'feel-list' });
-    const chips = h('div', { class: 'chips', role: 'group', 'aria-label': 'Feelings' });
+    const chips = h('div', { class: 'faces many', role: 'group', 'aria-label': 'Feelings' });
     const settle = h('div');
     const calm = () => { const hot = r.emotions.some((e) => e.before >= 90); if (hot && !settle.firstChild) fill(settle, h('p', { class: 'nudge' }, 'That is very strong. It is hard to weigh anything at this level, so you may want to slow down first.'), help.breathing()); if (!hot) fill(settle); };
     const draw = () => {
-      fill(chips, [...new Set([...Object.keys(EMOTIONS), ...r.emotions.map((e) => e.name)])].map((n) => { const on = r.emotions.some((e) => e.name === n); return h('button', { type: 'button', class: 'chip', 'aria-pressed': String(on), onclick: () => { r.emotions = on ? r.emotions.filter((e) => e.name !== n) : [...r.emotions, { name: n, before: 60 }]; touch(); draw(); chips.querySelectorAll('.chip')[[...Object.keys(EMOTIONS)].indexOf(n)]?.focus(); } }, n); }));
+      fill(chips, [...new Set([...Object.keys(EMOTIONS), ...r.emotions.map((e) => e.name)])].map((n) => { const on = r.emotions.some((e) => e.name === n); return h('button', { type: 'button', class: 'face-btn', 'aria-pressed': String(on), onclick: () => { r.emotions = on ? r.emotions.filter((e) => e.name !== n) : [...r.emotions, { name: n, before: 60 }]; touch(); draw(); chips.querySelectorAll('.face-btn')[[...Object.keys(EMOTIONS)].indexOf(n)]?.focus(); } }, facePic(n), h('span', {}, n)); }));
       fill(list, r.emotions.map((e) => slider({ label: e.name, value: e.before, low: 'Barely there', high: 'As strong as it gets', oninput: (v) => { e.before = v; touch(); calm(); } })));
       calm();
     };
@@ -205,7 +215,7 @@ const SCREENS = {
     const addOwn = () => { const v = tidy(own.value); if (!v) return; own.value = ''; guard(v, () => { const n = v[0].toUpperCase() + v.slice(1); if (!r.emotions.some((e) => e.name === n)) r.emotions.push({ name: n, before: 60 }); touch(); if (view.name === 'step') draw(); }); };
     own.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); addOwn(); } });
     return {
-      title: 'What did you feel?', lead: 'Choose the feelings that were there, then set how strong each one was at its worst.',
+      title: 'What did you feel?', lead: 'Tap every one that was there.',
       body: [chips, h('div', { class: 'own' }, h('label', { for: id }, 'Another word'), own, btn('Add', addOwn, 'btn quiet small')), list, settle],
       ready: () => (r.emotions.length ? null : 'Choose at least one feeling, or add your own word.'),
       next: () => { r.emotions.sort((a, b) => b.before - a.before); if (feelingsWarrantAsking(r.emotions)) askOnce(to('thought')); else to('thought')(); },
@@ -241,7 +251,8 @@ const SCREENS = {
       if (c.form !== 'feeling' && c.form !== 'several') {
         drawDeep(v, c.form === 'fact');
         big = heavy(v, r.beliefBefore, { size: 'big' });
-        add(gauge, [big, slider({ label: 'How true did it feel at the time?', value: r.beliefBefore, low: 'Not at all', high: 'Completely', oninput: (n) => { r.beliefBefore = n; big.setWeight(n); touch(); } })]);
+        const hold = carry(big, r.beliefBefore);
+        add(gauge, [h('div', { class: 'poster' }, hold, slider({ label: 'How true did it feel at the time?', value: r.beliefBefore, oninput: (n) => { r.beliefBefore = n; hold.set(n, 220); touch(); } }))]);
       }
     }
     function drawDeep(v, open) {
@@ -260,7 +271,7 @@ const SCREENS = {
     }
     setTimeout(draw);
     return {
-      title: 'What went through your mind?', lead: top ? `Look for the thought that came with feeling ${top}. Write it bluntly, as it sounded in your head.` : 'Write it bluntly, as it sounded in your head.',
+      title: 'What went through your mind?', lead: top ? `The thought that came with feeling ${top}. Write it bluntly.` : 'Write it bluntly, as it sounded in your head.',
       body: [box, live.box, read, deep, gauge],
       ready: () => { const v = tidy(r.thought); if (v.length < 3) return 'Write the thought first.'; const f = classify(v).form; return f === 'feeling' ? 'Feelings can’t be tested. Add the thought that came with it, for example “I’m sad because nobody called” becomes “Nobody cares about me”.' : f === 'several' ? 'Choose one of the thoughts above to test first.' : null; },
       next: () => { r.thought = tidy(r.thought); guard(r.thought, to('wording')); },
@@ -279,21 +290,21 @@ const SCREENS = {
       const parts = markSpans(r.thought, found.filter((f) => r.traps.includes(f.id))).map((p) => (p.trap ? h('mark', { title: p.name }, p.text) : p.text));
       fill(line, heavy(r.thought, r.beliefBefore, { size: 'big', parts }));
       fill(list, [...shown].map((id) => { const f = found.find((x) => x.id === id), T = TRAPS[id], on = r.traps.includes(id);
-        return h('li', { class: on ? 'on' : '' }, h('div', {}, h('h2', {}, T.name), h('p', {}, T.plain), f && h('p', { class: 'why' }, f.hits.slice(0, 2).map((x) => x.why).join('. ') + '.')),
+        return h('li', { class: on ? 'on' : '' }, trapPic(id), h('div', {}, h('h2', {}, T.name), f ? null : h('p', {}, T.plain), f && h('p', { class: 'why' }, f.hits.slice(0, 2).map((x) => x.why).join('. ') + '.')),
           h('button', { type: 'button', class: 'chip', 'data-id': id, 'aria-pressed': String(on), 'aria-label': `${T.name}: ${on ? 'fits' : 'doesn’t fit'}`, onclick: () => toggle(id) }, on ? 'Fits' : 'Doesn’t fit')); }));
       fill(more, h('summary', {}, 'Add one it missed'), h('div', { class: 'chips' }, TRAP_IDS.filter((x) => !shown.has(x)).map((x) => h('button', { type: 'button', class: 'chip', title: TRAPS[x].plain, onclick: () => toggle(x) }, TRAPS[x].name))));
       if (focus) list.querySelector(`[data-id="${focus}"]`)?.focus();
     }
     draw();
     return {
-      title: 'Look at how it is worded', lead: found.length ? 'Some wording makes a thought sound more certain than it is. This is about the sentence, not about you, and it doesn’t settle whether the thought is true. You decide what fits.' : 'No common thinking trap stands out in this wording. That doesn’t make it true or false; it just goes straight to the evidence.',
+      title: 'Look at how it is worded', lead: found.length ? 'This is about the sentence, not about you. You decide what fits.' : 'No common trap stands out here. On to the evidence.',
       body: [line, list, more],
       next: () => { r.trapsSeen = true; to('evidence')(); },
     };
   },
 
   evidence(r) {
-    const ask = h('div', { class: 'asker' }), cols = h('div', { class: 'cols' }), verdict = h('div', { class: 'verdict', 'aria-live': 'polite' });
+    const ask = h('div', { class: 'asker' }), cols = h('div', { class: 'cols' }), scale = balance(), verdict = h('div', { class: 'verdict', 'aria-live': 'polite' });
     let side = null, q = null;
     const next = (want) => { q = choose(r, want); drawAsk(); };
     function drawAsk(focus) {
@@ -329,19 +340,19 @@ const SCREENS = {
     }
     function drawCols() {
       const col = (s, title) => { const L = r.evidence.filter((e) => e.side === s);
-        return h('section', { class: 'col ' + s }, h('h2', {}, title), L.length ? h('ul', {}, L.map((e) => h('li', {}, h('p', { class: 'ev', style: { 'font-weight': String(300 + e.weight * 140) } }, e.text), h('p', { class: 'why' }, (KINDS[e.kind]?.name || 'Your evidence') + '. ' + (e.tip || '')),
+        return h('section', { class: 'col ' + s }, h('h2', {}, title), L.length ? h('ul', {}, L.map((e) => h('li', {}, h('p', { class: 'ev', style: { 'font-weight': String(300 + e.weight * 140) } }, kindPic(kindOf(e.kind)), e.text), h('p', { class: 'why' }, (KINDS[e.kind]?.name || 'Your evidence') + '. ' + (e.tip || '')),
           h('div', { class: 'seg', role: 'group', 'aria-label': 'How much it weighs' }, [1, 2, 3].map((w) => h('button', { type: 'button', 'aria-pressed': String(e.weight === w), onclick: () => { e.weight = w; touch(); drawCols(); } }, WEIGHTS[w])), h('button', { type: 'button', class: 'del', 'aria-label': 'Remove: ' + clip(e.text, 40), onclick: () => { r.evidence = r.evidence.filter((x) => x !== e); touch(); drawCols(); } }, 'Remove'))))) : h('p', { class: 'empty' }, s === 'for' ? 'What supports it goes here.' : 'What doesn’t fit it goes here.'),
           btn(s === 'for' ? 'Ask me for more support' : 'Ask me for more that doesn’t fit', () => { next(s); ask.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); ask.querySelector('textarea')?.focus({ preventScroll: true }); }, 'text')); };
       fill(cols, col('for', 'Supports it'), col('against', 'Doesn’t fit it'));
       const v = weigh(r.evidence), sum = v.for + v.against;
       const stale = root.querySelector('.problem'); if (stale) stale.textContent = '';
-      fill(verdict, sum ? h('div', { class: 'tilt', role: 'img', 'aria-label': `Weight of what supports it ${v.for}, weight of what doesn’t fit ${v.against}` }, h('i', { class: 'f', style: { 'flex-grow': String(v.for) } }), h('i', { class: 'a', style: { 'flex-grow': String(v.against) } })) : null,
-        h('p', {}, h('b', {}, v.title + '. '), v.body), sum ? h('p', { class: 'why' }, 'This adds up the weights of what you wrote. It is not a measure of truth, and you can change any weight.') : null);
+      scale.set(r.evidence.map((e) => ({ id: e.id, side: e.side, w: e.weight, k: kindOf(e.kind), text: e.text })));
+      fill(verdict, h('p', {}, h('b', {}, v.title + '. '), v.body), sum ? h('p', { class: 'why' }, 'The balance shows what you wrote, not what is true. You can change any weight.') : null);
     }
     q = choose(r); drawAsk(); drawCols();
     return {
-      title: 'What does the evidence say?', lead: 'Hear both sides. Facts weigh more than feelings or guesses, and you can change any weight.',
-      body: [h('div', { class: 'quote' }, heavy(r.thought, r.beliefBefore, { size: 'small' })), ask, cols, verdict],
+      title: 'What does the evidence say?', lead: 'Hear both sides. Facts weigh more than feelings or guesses.',
+      body: [h('div', { class: 'weighing' }, heavy(r.thought, r.beliefBefore, { size: 'mid-line' }), scale), ask, cols, verdict],
       ready: () => { const v = weigh(r.evidence); return v.id === 'thin' ? 'Add at least one thing that supports the thought and one that doesn’t fit it. Two solid facts against it are enough if nothing supports it.' : null; },
       next: to('balance'),
     };
@@ -374,10 +385,10 @@ const SCREENS = {
   after(r) {
     r.beliefAfter ??= r.beliefBefore;
     for (const e of r.emotions) e.after ??= e.before;
-    const old = heavy(r.thought, r.beliefAfter, { size: 'big' });
+    const old = carry(heavy(r.thought, r.beliefAfter, { size: 'big' }), r.beliefAfter);
     return {
-      title: 'Check again', lead: 'Read the first thought once more, then set these to how things are now. No change is a real answer too.',
-      body: [h('div', { class: 'stage' }, old, slider({ label: 'How true does it feel now?', value: r.beliefAfter, low: 'Not at all', high: 'Completely', oninput: (v) => { r.beliefAfter = v; old.setWeight(v); touch(); } }), h('p', { class: 'hint' }, `At the start you put it at ${r.beliefBefore}.`)),
+      title: 'Check again', lead: 'Read it once more. No change is a real answer too.',
+      body: [h('div', { class: 'poster' }, old, slider({ label: `How true does it feel now? It was ${r.beliefBefore}`, value: r.beliefAfter, oninput: (v) => { r.beliefAfter = v; old.set(v, 220); touch(); } })),
         h('h2', {}, 'And the feelings?'), r.emotions.map((e) => slider({ label: `${e.name}, was ${e.before}`, value: e.after, low: 'Barely there', high: 'As strong as it gets', oninput: (v) => { e.after = v; touch(); } }))],
       next: to('next'),
     };
@@ -428,8 +439,8 @@ function recordView() {
     h('h1', { tabindex: -1, class: 'sr' }, 'Record from ' + when(r.done)),
     h('p', { class: 'date' }, when(r.done)),
     h('div', { class: 'pair' },
-      h('section', {}, h('h2', {}, `The thought, ${r.beliefBefore} then ${r.beliefAfter} now`), heavy(r.thought, r.beliefAfter, { size: 'big' })),
-      h('section', { class: 'fair' }, h('h2', {}, `The fairer thought, ${r.beliefBalanced}`), heavy(r.balanced, Math.max(r.beliefBalanced ?? 50, 30), { size: 'big' }))),
+      h('section', { class: 'poster' }, h('h2', {}, `The thought, ${r.beliefBefore} then ${r.beliefAfter} now`), carry(heavy(r.thought, r.beliefAfter, { size: 'big' }), r.beliefAfter)),
+      h('section', { class: 'poster mint' }, h('h2', {}, `The fairer thought, ${r.beliefBalanced}`), heavy(r.balanced, Math.max(r.beliefBalanced ?? 50, 30), { size: 'big' }))),
     isDue && predictionCheck(r),
     plan && h('section', { class: 'block' }, h('h2', {}, 'Next step: ' + plan.title), h('p', {}, plan.how), plan.prediction && h('p', {}, 'You predicted: ', h('q', {}, plan.prediction)), !plan.result && plan.when && plan.prediction && h('p', { class: 'hint' }, `Check on ${when(new Date(plan.when + 'T12:00').getTime())}.`),
       plan.result && h('p', {}, h('b', {}, { yes: 'It happened. ', partly: 'It partly happened. ', no: 'It didn’t happen. ' }[plan.result]), plan.happened)),
@@ -500,6 +511,7 @@ function lockView() {
   return h('form', { class: 'lock', onsubmit: open }, h('h1', { tabindex: -1 }, 'Your records are locked'), h('div', { class: 'own' }, h('label', { for: 'pw' }, 'Passcode'), inp, h('button', { class: 'btn', type: 'submit' }, 'Unlock')), msg, forget, h('p', { class: 'hint' }, 'Help is available without unlocking.'));
 }
 
+const { Amogh } = window;
 store.load();
 history.replaceState({ n: 'home' }, '');
 render();

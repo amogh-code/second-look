@@ -72,3 +72,12 @@ test('the sandbox refuses to take apart a crisis', () => {
   assert.equal(xray('I got a B in maths.').traps.length, 0);
 });
 test('lessons are complete', () => { assert.equal(LESSONS.length, 6); for (const l of LESSONS) assert.ok(l.title && l.lead && l.seen && l.src[1].startsWith('https://')); assert.equal(Object.keys(TRAPS).length, 12); });
+
+test('tapping through every part of a sentence takes the weight out, and nothing less does', () => {
+  for (const lv of DEFUSE) {
+    const say = (pick) => lv.swap.map((p) => (typeof p === 'string' ? p : p[pick(p)])).join('');
+    assert.equal(say(() => 0), lv.t);
+    assert.equal(defused(say((p) => p.length - 1), lv).state, 'solved', lv.t);
+    lv.swap.forEach((p, i) => { if (typeof p !== 'string') assert.notEqual(defused(lv.swap.map((q, j) => (typeof q === 'string' ? q : i === j ? q[0] : q.at(-1))).join(''), lv).state, 'solved', lv.t); });
+  }
+});

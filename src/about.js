@@ -11,10 +11,10 @@ export const SOURCES = [
   ['Symptoms of OCD', 'NHS', 'https://www.nhs.uk/mental-health/conditions/obsessive-compulsive-disorder-ocd/symptoms/', 'Why unwanted violent thoughts are handled separately.'],
 ];
 export function about(link) {
-  const S = (t, ...k) => h('section', { class: 'block' }, h('h2', {}, t), ...k);
+  const S = (t, ...k) => h('details', { class: 'block', open: t === 'What it can’t do' }, h('summary', {}, t), ...k);
   const P = (x) => h('p', {}, x);
   return h('div', { class: 'about' }, h('h1', { tabindex: -1 }, 'How it works'),
-    h('p', { class: 'lede' }, 'Six experiments show how a painful thought works. A CBT thought record then takes you through one of your own. The same rule engine runs both. It asks, sorts and rephrases. You decide what is true.'),
+    h('p', { class: 'lede' }, 'Fixed rules ask, sort and weigh. You decide what is true.'),
     S('How the experiments work', P('You act first, and the explanation comes after. The words you see marked, the weights and the fair thoughts are worked out on the spot by the same rules that read your own thought, so what you learn in one place holds in the other.'), P('“Ten days with a worry” is a simple model with made-up numbers. It shows why avoiding keeps a belief in place. It doesn’t predict how fast yours would change.')),
     S('What the rules do', h('ol', { class: 'now' },
       h('li', {}, h('b', {}, 'Check on you.'), ' Everything you type is compared with a list of phrases about suicide, self-harm, abuse and danger. A match pauses the worksheet and asks you directly. Very strong or hopeless feelings do the same, whatever you wrote.'),

@@ -2,19 +2,40 @@
   "title": "Second Look",
   "words": "Thought lab",
   "what": [
-    "Second Look teaches you how painful thoughts work by letting you play with them. Six short experiments cover why the same moment feels different to different people, the twelve ways a sentence can trick you, how to take the charge out of one, and why avoiding a worry keeps it alive.",
-    "Then you can take a thought of your own apart with the same rules. If your evidence shows the thought is true, it says so and moves to what you can do about it.",
-    "The more a thought is believed, the heavier it is written on the screen, so you can watch it get lighter. It is a place to learn and a self-help worksheet, not therapy or a crisis service."
+    "Six pictures you play with show how a painful thought works.",
+    "Lift a heavy thought, tip a real balance, shrink a shadow. The more a thought is believed, the heavier it is written. Then take a thought of your own apart with the same rules.",
+    "It is a place to learn and a self-help worksheet, not therapy or a crisis service."
+  ],
+  "pictures": [
+    {
+      "src": "shots/lift.png",
+      "say": "Lift the thought"
+    },
+    {
+      "src": "shots/moods.png",
+      "say": "One moment, four thoughts"
+    },
+    {
+      "src": "shots/balance.png",
+      "say": "Facts weigh more"
+    },
+    {
+      "src": "shots/traps.png",
+      "say": "Twelve ways to be tricked"
+    },
+    {
+      "src": "shots/shadow.png",
+      "say": "A worry, day one"
+    }
   ],
   "use": [
-    "Start with \"One moment, four thoughts\". You choose first and get the explanation after, so there is nothing to study.",
-    "Work through the other five in any order. There is no score, and anything you miss simply comes round again.",
-    "In \"Defuse a sentence\", type any line you like, such as a headline or something from a film, and see how the rules read it.",
-    "When you are ready, test a thought of your own. Describe one moment, write the thought bluntly and set how true it feels.",
-    "Answer the questions it picks for you, for and against the thought, and adjust how much each answer weighs.",
-    "Choose a fairer thought built from your own words, then rate it again. Come back only when another thought gets stuck."
+    "Lift the thought on the first screen.",
+    "Pick any of the six pictures. You choose first and see why after, and there is no score.",
+    "Type any sentence into \"Defuse a sentence\". A headline or a line from a film works well.",
+    "Test a thought of your own. Eight steps weigh the evidence on both sides and build a fairer version from your own words."
   ],
   "built": [
+    "Every picture is drawn by code. A person is about twenty numbers, such as how far they crouch and where their hands are, so a mood can change the face, the body and the light together. There are no image files.",
     "The experiments and the worksheet share one engine. When you rewrite a sentence or switch a piece of evidence off, the marked words, the weights and the fair thought are worked out on the spot. A test checks every example sentence against the engine, so the lessons can't drift away from the rules.",
     "Everything is fixed rules, with no language model. Twelve thinking traps each have their own word patterns. About fifty questions are scored against your thought, the traps you confirmed, the area of life and how balanced your evidence is, and the best one is asked with its reason shown.",
     "Fairer thoughts are sentence frames filled with your own evidence. The engine never adds a fact, and leaves a blank where it has nothing to put in.",
@@ -32,7 +53,7 @@
     },
     {
       "name": "SVG",
-      "why": "draws the ten-day chart, with a table version beside it"
+      "why": "draws every person, scene and balance from numbers"
     },
     {
       "name": "Web Crypto",
@@ -95,5 +116,10 @@
     "It has not been reviewed by a clinician or tested in a study.",
     "The thinking rules only work in English. The safety rules also know some Hindi and a few phrases in other languages.",
     "Helpline numbers were checked on 23 December 2026 for seven countries and need re-checking over time."
+  ],
+  "know": [
+    "A thought is a guess, not a fact.",
+    "Worried reasons pile up. Things that happened weigh more.",
+    "Stay away from a worry and it stays the same size."
   ]
 }
