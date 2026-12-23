@@ -1,0 +1,43 @@
+{
+  "title": "Second Look",
+  "words": "Thought tester",
+  "what": [
+    "Second Look walks you through a CBT thought record: pick a moment that upset you, find the thought underneath it, weigh the evidence and write a fairer version you can believe.",
+    "It is for everyday painful thoughts. It is a self-help worksheet, not therapy or a crisis service. If your evidence shows the thought is true, it says so and moves to what you can do about it.",
+    "The more you believe a thought, the heavier it is written on the screen, so you can watch it get lighter."
+  ],
+  "use": [
+    "Describe one moment the way a camera would have seen it, then choose what you felt and how strongly.",
+    "Write the thought bluntly and set how true it felt. Questions such as \"What if I fail?\" are turned into statements that can be tested.",
+    "Look at the highlighted wording and decide which thinking traps fit.",
+    "Answer the questions it picks for you, for and against the thought, and adjust how much each answer weighs.",
+    "Choose a fairer thought built from your own words, edit it, then rate everything again.",
+    "Pick a small real-life test, write your prediction and come back on the date to see if it happened."
+  ],
+  "built": [
+    "Everything is fixed rules, with no language model. Twelve thinking traps each have their own word patterns. About fifty questions are scored against your thought, the traps you confirmed, the area of life and how balanced your evidence is, and the best one is asked with its reason shown.",
+    "Fairer thoughts are sentence frames filled with your own evidence. The engine never adds a fact, and leaves a blank where it has nothing to put in.",
+    "Safety rules run before everything else. Phrases about suicide, self-harm, abuse or danger pause the worksheet and ask a direct question, then show helplines for your country. Very strong or hopeless feelings trigger the same question, because testing showed that wording alone misses too much.",
+    "Your records stay in your browser. The page is blocked from making network requests, and an optional passcode encrypts what is saved."
+  ],
+  "stack": [
+    { "name": "JavaScript, no framework", "why": "the engine is plain modules that can be tested on their own" },
+    { "name": "Variable fonts", "why": "belief from 0 to 100 becomes the weight of the letters" },
+    { "name": "Web Crypto", "why": "encrypts records when you set a passcode" },
+    { "name": "esbuild", "why": "packs everything into one HTML file" },
+    { "name": "Node test runner and Playwright", "why": "check the rules, the safety phrases and the full walkthrough" }
+  ],
+  "research": [
+    { "text": "The steps follow the standard seven-part thought record.", "source": "NHS Every Mind Matters, Thought record", "url": "https://www.nhs.uk/every-mind-matters/mental-wellbeing-tips/self-help-cbt-techniques/thought-record" },
+    { "text": "One thought is tested at a time, belief is rated from 0 to 100, and the goal is a balanced thought and not a positive one.", "source": "Psychology Tools, Thought Records in CBT: 10 Things Therapists Need To Know", "url": "https://www.psychologytools.com/articles/thought-records-in-cbt-10-things-therapists-need-to-know" },
+    { "text": "A review of 13 papers found no significant increase in suicidal thoughts from asking about suicide, so the worksheet asks directly.", "source": "Dazzi and others, Psychological Medicine, 2014", "url": "https://www.cambridge.org/core/product/FCAEE9E5BC840D76CF10AEBECD921AC9" },
+    { "text": "The safety plan on the help screen follows the order of this intervention.", "source": "Stanley and Brown, Safety Planning Intervention, 2012", "url": "https://www.rcpsych.ac.uk/docs/default-source/improving-care/nccmh/suicide-prevention/monthly-clinic/safety-planning-intervention_stanley_brown-2012.pdf" },
+    { "text": "Unwanted violent thoughts don't mean someone will act on them, so they get their own path instead of being argued with.", "source": "NHS, Symptoms of OCD", "url": "https://www.nhs.uk/mental-health/conditions/obsessive-compulsive-disorder-ocd/symptoms/" }
+  ],
+  "limits": [
+    "It matches wording and does not understand meaning, so it will miss some signs of danger. In the last test round it missed 5 of 26 new indirect phrases before they were added. The help button never depends on the rules.",
+    "It has not been reviewed by a clinician or tested in a study.",
+    "The thinking rules only work in English. The safety rules also know some Hindi and a few phrases in other languages.",
+    "Helpline numbers were checked on 23 December 2026 for seven countries and need re-checking over time."
+  ]
+}
